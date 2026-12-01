@@ -1,0 +1,36 @@
+name: Make Keystore
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  makekey:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Generate keystore
+        run: |
+          mkdir -p app
+          keytool -genkeypair -v -keystore app/keystore.jks \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -alias mykey -storepass android123 -keypass android123 \
+            -dname "CN=Android, OU=Dev, O=App, L=City, S=State, C=BD"
+
+      - name: Commit and push keystore
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app/keystore.jks
+          git commit -m "Add generated keystore" || echo "No changes to commit"
+          git push
